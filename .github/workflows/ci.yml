@@ -1,4 +1,4 @@
-name: MLflow Retraining CI
+name: MLflow Retraining CI & DagsHub Logging
 
 on:
   push:
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  train-model:
+  train-and-deploy:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -20,9 +20,23 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install mlflow scikit-learn pandas numpy
+          pip install mlflow scikit-learn pandas numpy dagshub matplotlib seaborn
 
-      - name: Run MLflow project
+      - name: Set up MLflow Tracking URI with DagsHub
+        env:
+          DAGSHUB_TOKEN: ${{ secrets.DAGSHUB_TOKEN }}
+        run: |
+          echo "Setting up DagsHub Remote MLflow Tracking..."
+
+      - name: Run MLflow Project
+        env:
+          DAGSHUB_TOKEN: ${{ secrets.DAGSHUB_TOKEN }}
         run: |
           cd MLProject
           python modelling.py
+
+      - name: Upload Artifacts to GitHub Actions
+        uses: actions/upload-artifact@v3
+        with:
+          name: ml-model-artifacts
+          path: MLProject/
