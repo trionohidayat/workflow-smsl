@@ -17,23 +17,33 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Check Env
+        run: |
+          python --version
+          pip --version
+
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install mlflow scikit-learn pandas numpy dagshub matplotlib seaborn
 
-      - name: Set up MLflow Tracking URI with DagsHub
+      - name: Set MLflow Tracking URI
         env:
           DAGSHUB_TOKEN: ${{ secrets.DAGSHUB_TOKEN }}
         run: |
-          echo "Setting up DagsHub Remote MLflow Tracking..."
+          echo "MLFLOW_TRACKING_URI=https://dagshub.com/trionohidayat3/msml-dicoding-triono-hidayat.mlflow" >> $GITHUB_ENV
+          echo "MLFLOW_TRACKING_USERNAME=trionohidayat3" >> $GITHUB_ENV
+          echo "MLFLOW_TRACKING_PASSWORD=${{ secrets.DAGSHUB_TOKEN }}" >> $GITHUB_ENV
 
-      - name: Run MLflow Project
+      - name: Run mlflow project
+        run: |
+          mlflow run MLProject --env-manager=local
+
+      - name: Get latest MLflow run_id
         env:
           DAGSHUB_TOKEN: ${{ secrets.DAGSHUB_TOKEN }}
         run: |
-          cd MLProject
-          python modelling.py
+          python -c "import mlflow; mlflow.set_tracking_uri('https://dagshub.com/trionohidayat3/msml-dicoding-triono-hidayat.mlflow'); print('Remote tracking active')"
 
       - name: Upload Artifacts to GitHub Actions
         uses: actions/upload-artifact@v3
