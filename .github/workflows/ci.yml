@@ -28,16 +28,25 @@ jobs:
           pip install mlflow scikit-learn pandas numpy dagshub matplotlib seaborn
 
       - name: Set MLflow Tracking URI
+        env:
+          DAGSHUB_TOKEN: ${{ secrets.DAGSHUB_TOKEN }}
         run: |
-          echo "MLFLOW_TRACKING_URI=https://dagshub.com/trionohidayat3/msml-dicoding-triono-hidayat.mlflow" >> $GITHUB_ENV
+          echo "Setting up MLflow Tracking..."
+          if [ -n "$DAGSHUB_TOKEN" ]; then
+            echo "MLFLOW_TRACKING_URI=https://dagshub.com/trionohidayat3/msml-dicoding-triono-hidayat.mlflow" >> $GITHUB_ENV
+            echo "MLFLOW_TRACKING_USERNAME=trionohidayat3" >> $GITHUB_ENV
+            echo "MLFLOW_TRACKING_PASSWORD=$DAGSHUB_TOKEN" >> $GITHUB_ENV
+          fi
 
       - name: Run mlflow project
+        env:
+          DAGSHUB_TOKEN: ${{ secrets.DAGSHUB_TOKEN }}
         run: |
           mlflow run MLProject --env-manager=local
 
       - name: Get latest MLflow run_id
         run: |
-          python -c "import mlflow; print('MLflow run completed successfully')"
+          python -c "import mlflow; print('MLflow project execution finished successfully')"
 
       - name: Upload Artifacts to GitHub Actions
         uses: actions/upload-artifact@v4
